@@ -1,0 +1,30 @@
+name: CDC Consumer Contract Generation
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  consumer-contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: pravi976/consumer-driven-contract-testing
+          path: consumer-driven-contract-testing
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: chmod +x ./gradlew
+      - run: ./gradlew clean test --stacktrace
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: fedex-supply-consumer-pacts
+          path: build/pacts/**/*.json
+          if-no-files-found: error
